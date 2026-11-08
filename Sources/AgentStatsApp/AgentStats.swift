@@ -283,8 +283,8 @@ public enum AgentStats {
             if options.autoTrackScreens { Task { @MainActor in AutoScreens.install() } }
             #endif
             var reporter: AnyObject?
-            #if canImport(MetricKit) && !os(tvOS) && !os(watchOS)
-            if options.trackPerformance, #available(iOS 14.0, macOS 12.0, macCatalyst 14.0, visionOS 1.0, *) {
+            #if canImport(MetricKit) && !os(tvOS) && !os(watchOS) && !os(macOS)
+            if options.trackPerformance, #available(iOS 14.0, macCatalyst 14.0, visionOS 1.0, *) {
                 reporter = MetricKitReporter { [weak client] name, value in client?.perf(name, value: value) }
             }
             #endif

@@ -49,7 +49,7 @@ AgentStats.isEnabled = false                         // consent / in-app privacy
 AgentStats.reset()                                   // a new install id (logging out)
 ```
 
-Automatic: sessions, one active event per day (weekly and monthly actives without an id), install and update events, crashes (a session that didn't end cleanly), time in the app, launch time, MetricKit's hang rate and abnormal exits, Apple Search Ads campaigns of new installs, the model, where the app came from (App Store, TestFlight, direct, Setapp), dark mode and accessibility settings.
+Automatic: sessions, one active event per day (weekly and monthly actives without an id), install and update events, crashes (a session that didn't end cleanly), time in the app, launch time, MetricKit's hang rate and abnormal exits (iOS, iPadOS, Mac Catalyst and visionOS), Apple Search Ads campaigns of new installs, the model, where the app came from (App Store, TestFlight, direct, Setapp), dark mode and accessibility settings.
 
 ## What it records
 

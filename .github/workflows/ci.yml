@@ -11,3 +11,4 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: swift test
+      - run: xcodebuild -scheme AgentStatsApp -destination 'generic/platform=iOS' build
