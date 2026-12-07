@@ -1,6 +1,6 @@
 # agentstats-apple
 
-App analytics for iPhone, iPad, Mac, Apple Watch, Apple TV and Vision Pro. Screens and custom events show up in your project's **Visitors** next to the website: where people come from, which screens they use, what they do, by country, device, OS and app version.
+App analytics for Mac, iPhone, iPad, Apple Watch, Apple TV and Vision Pro, on [AgentStats](https://agentstats.io): where people come from, which screens they use, what they do, by country, device, OS and app version. If your app also runs an MCP server, put it in the same project ([agentstats-swift](https://github.com/getagentstats/agentstats-swift)) to see what agents do with it next to how people use it.
 
 No advertising id, no IDFV, and no App Tracking Transparency prompt: the SDK makes a random install id, and the server keeps only a daily-salted hash of it. A privacy manifest is included.
 
@@ -16,7 +16,7 @@ import AgentStatsApp
 @main
 struct AcmeApp: App {
     init() {
-        AgentStats.configure("al_app_…")   // Project settings → Setup → Apps
+        AgentStats.configure("al_app_…")   // the app's Settings → Setup
     }
 
     var body: some Scene {
@@ -53,13 +53,13 @@ Automatic: sessions, one active event per day (weekly and monthly actives withou
 
 ## What it records
 
-Screens and goals show up in **Visitors** next to your website. Everything else is on the **Apps** page: active installs over any range, daily, weekly and monthly actives, retention by install week, versions with crash-free sessions and launch time, feature use, errors, install sources, devices, and your install properties. Development builds are tagged and left out unless you pick them. See [APP_PROTOCOL.md](https://github.com/getagentstats/spec/blob/main/APP_PROTOCOL.md) for exactly what's sent.
+Everything is on the app's **Analytics** page: active installs over any range, daily, weekly and monthly actives, retention by install week, versions with crash-free sessions and launch time, feature use, errors, install sources, devices, and your install properties. Development builds are tagged and left out unless you pick them. See the [ingest protocol](https://agentstats.io/docs/apps/protocol) for exactly what's sent.
 
 ## How it works
 
 Calls return at once and never throw. Events are queued on disk and sent in gzipped batches from a background queue: at 20 events, every 10 seconds while the app is in use (only full batches on Low Data Mode or cellular), and when it goes to the background (with background time on iOS). Each event has an id, so a retried batch isn't counted twice. Offline events are sent when the network is back, up to 7 days late. A session ends after 30 minutes in the background or idle, or when a link with `utm_*` parameters opens the app. The dashboard can turn recording off, change the send interval or block events without a release.
 
-Options (`AgentStats.configure(key, options: .init(...))`): `endpoint` (self-hosted), `flushInterval`, `flushAt`, `maxBatch`, `maxQueue`, `trackLifecycle`, `autoTrackScreens` (UIKit), `trackPerformance`, `captureErrorMessages`, `captureAccessibility`, `searchAdsAttribution`, `optOutByDefault`, `appGroup` (share the install id with extensions), `environment`, `installDate`, `beforeSend`, `debug`.
+Options (`AgentStats.configure(key, options: .init(...))`): `flushInterval`, `flushAt`, `maxBatch`, `maxQueue`, `trackLifecycle`, `autoTrackScreens` (UIKit), `trackPerformance`, `captureErrorMessages`, `captureAccessibility`, `searchAdsAttribution`, `optOutByDefault`, `appGroup` (share the install id with extensions), `environment`, `installDate`, `beforeSend`, `debug`.
 
 Requires iOS 15, macOS 12, watchOS 8, tvOS 15 or visionOS 1. No dependencies.
 

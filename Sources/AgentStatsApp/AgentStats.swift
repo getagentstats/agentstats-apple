@@ -1,9 +1,9 @@
 import Foundation
 import Network
 
-/// App analytics for iPhone, iPad, Mac, Apple Watch, Apple TV and Vision Pro, shown in your project's
-/// Visitors (screens and goals, next to the website) and Apps (active installs, retention, versions,
-/// crashes, launch time) pages. No advertising id and no tracking prompt.
+/// App analytics for Mac, iPhone, iPad, Apple Watch, Apple TV and Vision Pro, shown on the app's Analytics
+/// page in AgentStats (screens, goals, active installs, retention, versions, crashes, launch time).
+/// No advertising id and no tracking prompt.
 ///
 /// ```swift
 /// AgentStats.configure("al_app_…")              // once, at launch
@@ -14,7 +14,7 @@ import Network
 /// ```
 ///
 /// Everything is queued on disk and sent in batches from the background, so calls return at once and
-/// never throw. See https://github.com/getagentstats/spec/blob/main/APP_PROTOCOL.md for what's sent.
+/// never throw. See https://agentstats.io/docs/apps/protocol for what's sent.
 public enum AgentStats {
     public static let version = "0.2.0"
 
@@ -24,8 +24,6 @@ public enum AgentStats {
     }
 
     public struct Options: Sendable {
-        /// Where events go. Change it only for a self-hosted install.
-        public var endpoint: URL
         /// How often the queue is sent while the app is in use, in seconds. The dashboard can override it.
         public var flushInterval: TimeInterval
         /// Send as soon as this many events are queued.
@@ -60,14 +58,12 @@ public enum AgentStats {
         public var debug: Bool
 
         public init(
-            endpoint: URL = URL(string: "https://agentstats.io/api/ingest/app")!,
             flushInterval: TimeInterval = 10, flushAt: Int = 20, maxBatch: Int = 100, maxQueue: Int = 1000,
             trackLifecycle: Bool = true, autoTrackScreens: Bool = false, trackPerformance: Bool = true,
             captureErrorMessages: Bool = false, captureAccessibility: Bool = true, searchAdsAttribution: Bool = true,
             optOutByDefault: Bool = false, appGroup: String? = nil, environment: Environment? = nil, installDate: Date? = nil,
             beforeSend: (@Sendable (EventDraft) -> EventDraft?)? = nil, debug: Bool = false
         ) {
-            self.endpoint = endpoint
             self.flushInterval = flushInterval
             self.flushAt = flushAt
             self.maxBatch = maxBatch
@@ -85,6 +81,14 @@ public enum AgentStats {
             self.beforeSend = beforeSend
             self.debug = debug
         }
+    }
+
+    /// Where events go: AgentStats. Not an option; `AGENTSTATS_URL` (undocumented, e.g. in an Xcode scheme)
+    /// is for AgentStats' own development and tests.
+    static func ingestURL(_ base: String?) -> URL {
+        var b = base.flatMap { $0.isEmpty ? nil : $0 } ?? "https://agentstats.io"
+        while b.hasSuffix("/") { b.removeLast() }
+        return URL(string: b + "/api/ingest/app") ?? URL(string: "https://agentstats.io/api/ingest/app")!
     }
 
     /// Start recording. Call once, as early as you can (your App's `init`, or
@@ -121,7 +125,7 @@ public enum AgentStats {
         let client = Client(
             install: install,
             device: Platform.device(environment: options.environment),
-            transport: HTTPTransport(endpoint: options.endpoint, key: key, session: .shared),
+            transport: HTTPTransport(endpoint: ingestURL(ProcessInfo.processInfo.environment["AGENTSTATS_URL"]), key: key, session: .shared),
             store: store,
             queueFile: file,
             enabled: enabled,
